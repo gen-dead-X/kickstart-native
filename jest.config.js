@@ -1,5 +1,5 @@
 module.exports = {
-  preset: 'react-native',
+  preset: '@react-native/jest-preset',
   // react-native-worklets (a dependency of react-native-reanimated 4, in turn
   // required by @gorhom/bottom-sheet) ships a jest resolver that skips its
   // `.native.ts` files, which otherwise try to load a real native
