@@ -1,5 +1,11 @@
 module.exports = {
   preset: 'react-native',
+  // react-native-worklets (a dependency of react-native-reanimated 4, in turn
+  // required by @gorhom/bottom-sheet) ships a jest resolver that skips its
+  // `.native.ts` files, which otherwise try to load a real native
+  // WorkletsTurboModule that doesn't exist under Jest and throw
+  // "Cannot read properties of undefined (reading 'loadUnpackers')".
+  resolver: '<rootDir>/node_modules/react-native-worklets/jest/resolver.js',
   moduleNameMapper: {
     '\\.css$': '<rootDir>/__mocks__/cssMock.js',
     // See __mocks__/reactotronMock.js for why this is needed as of
