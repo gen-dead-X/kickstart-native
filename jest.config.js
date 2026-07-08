@@ -2,6 +2,9 @@ module.exports = {
   preset: 'react-native',
   moduleNameMapper: {
     '\\.css$': '<rootDir>/__mocks__/cssMock.js',
+    // See __mocks__/reactotronMock.js for why this is needed as of
+    // reactotron-react-native 5.2.0.
+    '^reactotron-react-native$': '<rootDir>/__mocks__/reactotronMock.js',
   },
   // react-native-gesture-handler (a dependency of @gorhom/bottom-sheet) ships
   // a native TurboModule that isn't available under Jest; its own package
