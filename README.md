@@ -47,7 +47,7 @@ src/
 
 ## 📝 Requirements
 
-- Node.js >= 20
+- Node.js >= 20.19.4
 - npm or yarn
 - React Native development environment
 
