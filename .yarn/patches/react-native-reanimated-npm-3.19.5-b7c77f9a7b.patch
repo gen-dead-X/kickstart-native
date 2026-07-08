@@ -1,0 +1,119 @@
+diff --git a/Common/cpp/reanimated/LayoutAnimations/LayoutAnimationsProxy.h b/Common/cpp/reanimated/LayoutAnimations/LayoutAnimationsProxy.h
+index 8e970cb19f9ad6463127378c53128597541a9895..7992d3a3720c1ed70ad3d6d8e2f3380af4de91ea 100644
+--- a/Common/cpp/reanimated/LayoutAnimations/LayoutAnimationsProxy.h
++++ b/Common/cpp/reanimated/LayoutAnimations/LayoutAnimationsProxy.h
+@@ -57,7 +57,7 @@ struct LayoutAnimationsProxy
+   mutable std::unordered_set<SurfaceId> surfacesToRemove_;
+   mutable std::vector<Tag> finishedAnimationTags_;
+   std::shared_ptr<LayoutAnimationsManager> layoutAnimationsManager_;
+-  ContextContainer::Shared contextContainer_;
++  std::shared_ptr<const ContextContainer> contextContainer_;
+   SharedComponentDescriptorRegistry componentDescriptorRegistry_;
+   jsi::Runtime &uiRuntime_;
+   const std::shared_ptr<UIScheduler> uiScheduler_;
+@@ -70,7 +70,7 @@ struct LayoutAnimationsProxy
+   LayoutAnimationsProxy(
+       std::shared_ptr<LayoutAnimationsManager> layoutAnimationsManager,
+       SharedComponentDescriptorRegistry componentDescriptorRegistry,
+-      ContextContainer::Shared contextContainer,
++      std::shared_ptr<const ContextContainer> contextContainer,
+       jsi::Runtime &uiRuntime,
+       const std::shared_ptr<UIScheduler> uiScheduler
+ #ifdef ANDROID
+diff --git a/android/src/main/cpp/worklets/CMakeLists.txt b/android/src/main/cpp/worklets/CMakeLists.txt
+index bb61ff7db935f3bbc5d1e77ec982d044f3125da6..860bba6a5eb000488ee37ba5b344b20f005dc9bc 100644
+--- a/android/src/main/cpp/worklets/CMakeLists.txt
++++ b/android/src/main/cpp/worklets/CMakeLists.txt
+@@ -57,7 +57,20 @@ else()
+ endif()
+ 
+ if(${JS_RUNTIME} STREQUAL "hermes")
+-  target_link_libraries(worklets hermes-engine::libhermes)
++  # RN 0.82 renamed the hermes-engine prefab's exported CMake target from
++  # `libhermes` to `hermesvm` (confirmed: RN's own
++  # ReactAndroid/src/main/jni/react/hermes/reactexecutor/CMakeLists.txt and
++  # .../tooling/CMakeLists.txt link `hermes-engine::hermesvm`, and the
++  # extracted hermes-android AAR only exposes a `prefab/modules/hermesvm`
++  # module, not `libhermes`). react-native-reanimated 3.19.5 (the last 3.x
++  # release) still references the old `libhermes` target name, which fails
++  # CMake configure with "Target ... links to target hermes-engine::libhermes
++  # but the target was not found" on RN >=0.82.
++  if(ReactAndroid_VERSION_MINOR GREATER_EQUAL 82)
++    target_link_libraries(worklets hermes-engine::hermesvm)
++  else()
++    target_link_libraries(worklets hermes-engine::libhermes)
++  endif()
+ 
+   if(${HERMES_ENABLE_DEBUGGER})
+     string(APPEND CMAKE_CXX_FLAGS " -DHERMES_ENABLE_DEBUGGER=1")
+diff --git a/android/src/main/java/com/swmansion/reanimated/ReanimatedModule.java b/android/src/main/java/com/swmansion/reanimated/ReanimatedModule.java
+index 14d252c9dc2b5b5dfda42c8c224377a48c9b0b09..374fa91a64cca3940ebacc955fa407c0916ba28a 100644
+--- a/android/src/main/java/com/swmansion/reanimated/ReanimatedModule.java
++++ b/android/src/main/java/com/swmansion/reanimated/ReanimatedModule.java
+@@ -9,8 +9,6 @@ import com.facebook.react.bridge.UIManager;
+ import com.facebook.react.bridge.UIManagerListener;
+ import com.facebook.react.fabric.FabricUIManager;
+ import com.facebook.react.module.annotations.ReactModule;
+-import com.facebook.react.uimanager.UIManagerModule;
+-import com.facebook.react.uimanager.UIManagerModuleListener;
+ import com.swmansion.worklets.WorkletsModule;
+ import java.util.ArrayList;
+ import java.util.Objects;
+@@ -18,7 +16,7 @@ import javax.annotation.Nullable;
+ 
+ @ReactModule(name = ReanimatedModule.NAME)
+ public class ReanimatedModule extends NativeReanimatedModuleSpec
+-    implements LifecycleEventListener, UIManagerModuleListener, UIManagerListener {
++    implements LifecycleEventListener, UIManagerListener {
+ 
+   public void didDispatchMountItems(@NonNull UIManager uiManager) {
+     // Keep: Required for UIManagerListener
+@@ -90,11 +88,18 @@ public class ReanimatedModule extends NativeReanimatedModuleSpec
+         throw new RuntimeException("[Reanimated] Failed to obtain instance of FabricUIManager.");
+       }
+     } else {
+-      UIManagerModule uiManager =
+-          Objects.requireNonNull(reactCtx.getNativeModule(UIManagerModule.class));
+-      uiManager.addUIManagerListener(this);
+-      mUnsubscribe =
+-          Utils.combineRunnables(mUnsubscribe, () -> uiManager.removeUIManagerListener(this));
++      // RN 0.82 removed com.facebook.react.uimanager.UIManagerModuleListener (and
++      // UIManagerModule#add/removeUIManagerListener) entirely, so the legacy (Paper)
++      // architecture integration this branch used is no longer expressible against
++      // this react-native version. This project always runs with the New
++      // Architecture enabled (newArchEnabled=true), so this branch is unreachable
++      // in practice; it now fails loudly instead of silently no-op'ing so a future
++      // config change surfaces this as an explicit error rather than a mysterious
++      // missing UI update.
++      throw new RuntimeException(
++          "[Reanimated] The old (Paper) architecture is not supported by this patched"
++              + " build of react-native-reanimated against react-native 0.82+. Enable the"
++              + " New Architecture (newArchEnabled=true).");
+     }
+     reactCtx.addLifecycleEventListener(this);
+     mUnsubscribe =
+@@ -120,24 +125,6 @@ public class ReanimatedModule extends NativeReanimatedModuleSpec
+     // do nothing
+   }
+ 
+-  @Override
+-  public void willDispatchViewUpdates(final UIManagerModule uiManager) {
+-    // This method is called for the interface of UIManagerModuleListener on
+-    // Paper. The below function with the same name won't be called.
+-    if (mOperations.isEmpty()) {
+-      return;
+-    }
+-    final ArrayList<UIThreadOperation> operations = mOperations;
+-    mOperations = new ArrayList<>();
+-    uiManager.addUIBlock(
+-        nativeViewHierarchyManager -> {
+-          NodesManager nodesManager = getNodesManager();
+-          for (UIThreadOperation operation : operations) {
+-            operation.execute(nodesManager);
+-          }
+-        });
+-  }
+-
+   /*package*/
+   public NodesManager getNodesManager() {
+     if (mNodesManager == null) {

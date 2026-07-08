@@ -17,8 +17,12 @@ export default function useThemeHandler() {
         console.log('Getting Color Scheme');
         const systemTheme = Appearance.getColorScheme();
         console.log('Set System ThemeContext', {systemTheme});
-        colorScheme.set(systemTheme ?? 'light');
-        setAppTheme(systemTheme ?? 'light');
+        // RN 0.82 widened the return type to also include 'unspecified'
+        // (Android's "no preference" report) alongside null/undefined;
+        // treat all of those as the 'light' fallback, same as before.
+        const resolvedTheme = systemTheme === 'dark' ? 'dark' : 'light';
+        colorScheme.set(resolvedTheme);
+        setAppTheme(resolvedTheme);
       } else {
         colorScheme.set(theme);
         setAppTheme(theme);
@@ -32,8 +36,9 @@ export default function useThemeHandler() {
     const listener = Appearance.addChangeListener(
       ({colorScheme: newColorScheme}) => {
         if (theme === 'system') {
-          colorScheme.set(newColorScheme ?? 'light');
-          setAppTheme(newColorScheme ?? 'light');
+          const resolvedTheme = newColorScheme === 'dark' ? 'dark' : 'light';
+          colorScheme.set(resolvedTheme);
+          setAppTheme(resolvedTheme);
         }
       },
     );
