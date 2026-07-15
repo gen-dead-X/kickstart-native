@@ -11,6 +11,10 @@ module.exports = {
     // See __mocks__/reactotronMock.js for why this is needed as of
     // reactotron-react-native 5.2.0.
     '^reactotron-react-native$': '<rootDir>/__mocks__/reactotronMock.js',
+    // See __mocks__/nitroModulesMock.js for why this is needed as of
+    // react-native-mmkv 4 (which moved to the Nitro Modules framework, whose
+    // react-native-nitro-modules peer crashes on import under Jest).
+    '^react-native-nitro-modules$': '<rootDir>/__mocks__/nitroModulesMock.js',
   },
   // react-native-gesture-handler (a dependency of @gorhom/bottom-sheet) ships
   // a native TurboModule that isn't available under Jest; its own package
