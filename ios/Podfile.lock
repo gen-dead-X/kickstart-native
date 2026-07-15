@@ -2109,7 +2109,7 @@ PODS:
     - ReactCommon/turbomodule/core
     - ReactNativeDependencies
     - Yoga
-  - RNVectorIcons (10.2.0):
+  - RNVectorIcons (10.3.0):
     - hermes-engine
     - RCTRequired
     - RCTTypeSafety
@@ -2545,7 +2545,7 @@ SPEC CHECKSUMS:
   RNGestureHandler: 953af68599a35f425ea962dda2ee15ee4e3ca719
   RNReanimated: fcf6a8cdd698fb09a811a8d6c5bcfe36575d965d
   RNScreens: 991cc417cd396602a6cf59a42139e5a9d91462a9
-  RNVectorIcons: 1965d63e341570227866dafdf9fd53c4c6ef3bb3
+  RNVectorIcons: 97f26211c07d69e45b189f9dd0dbbe5e2d2b0b92
   RNWorklets: 53439575fed8525fb8d1cabcc05a3d4d91e6ffe4
   Yoga: fe50ab299e578f397fef753cf309c6703a4db29b
 
