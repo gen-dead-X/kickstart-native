@@ -3,7 +3,11 @@ import {PaperProvider} from 'react-native-paper';
 import themeColors from '../config/rnPaper';
 import {GestureHandlerRootView} from 'react-native-gesture-handler';
 import {NavigationContainer} from '@react-navigation/native';
-import {SafeAreaView, StatusBar, StyleSheet} from 'react-native';
+import {StatusBar} from 'react-native';
+import {
+  SafeAreaProvider,
+  SafeAreaView,
+} from 'react-native-safe-area-context';
 import {BottomSheetModalProvider} from '@gorhom/bottom-sheet';
 import {useStore} from '../store/store';
 
@@ -17,48 +21,31 @@ export default function AppProvider({
   }, [theme]);
 
   return (
-    <GestureHandlerRootView>
-      <BottomSheetModalProvider>
-        <PaperProvider theme={themeColors}>
-          <NavigationContainer>
-            {/*
-              Deliberately importing SafeAreaView from 'react-native' (the
-              deprecated core component) with a plain `style` prop, not
-              `className`:
-              - nativewind 4.2.x's cssInterop dropped its registration for
-                RN-core's SafeAreaView (className silently stops applying),
-                so we style it directly instead of relying on cssInterop.
-              - react-native-safe-area-context's own Fabric SafeAreaView
-                (the "correct" replacement) hits a native SIGABRT on
-                Android/New Architecture in this RN 0.86 + safe-area-context
-                5.2.0 combination (RNCSafeAreaViewShadowNode::
-                adjustLayoutWithState -> Style::padding ->
-                StyleValuePool::getLength), independent of className vs
-                style. Since react-native-safe-area-context's version is
-                frozen for this task, RN-core's SafeAreaView (which still
-                works reliably, including iOS safe-area insets via UIKit)
-                is the safe choice here.
-            */}
-            <SafeAreaView
-              style={[
-                styles.container,
-                {backgroundColor: theme === 'dark' ? '#0f172a' : '#ffffff'},
-              ]}>
-              <StatusBar
-                barStyle={theme === 'dark' ? 'light-content' : 'dark-content'}
-                backgroundColor={theme === 'dark' ? 'black' : 'white'}
-              />
-              {children}
-            </SafeAreaView>
-          </NavigationContainer>
-        </PaperProvider>
-      </BottomSheetModalProvider>
-    </GestureHandlerRootView>
+    <SafeAreaProvider>
+      <GestureHandlerRootView>
+        <BottomSheetModalProvider>
+          <PaperProvider theme={themeColors}>
+            <NavigationContainer>
+              {/*
+                SafeAreaView comes from react-native-safe-area-context, not
+                react-native: RN core's SafeAreaView is deprecated as of RN
+                0.86 and is a plain View on Android (iOS-only insets), which
+                matters now that Android targetSdkVersion 36 forces
+                edge-to-edge. This component is also the one nativewind's
+                cssInterop still registers (RN core's was dropped in
+                react-native-css-interop 0.2.x), so `className` applies here.
+              */}
+              <SafeAreaView className="flex-1 bg-white dark:bg-slate-900">
+                <StatusBar
+                  barStyle={theme === 'dark' ? 'light-content' : 'dark-content'}
+                  backgroundColor={theme === 'dark' ? 'black' : 'white'}
+                />
+                {children}
+              </SafeAreaView>
+            </NavigationContainer>
+          </PaperProvider>
+        </BottomSheetModalProvider>
+      </GestureHandlerRootView>
+    </SafeAreaProvider>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-});

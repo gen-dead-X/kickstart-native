@@ -9644,13 +9644,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-native-safe-area-context@npm:5.2.0":
-  version: 5.2.0
-  resolution: "react-native-safe-area-context@npm:5.2.0"
+"react-native-safe-area-context@npm:5.8.0":
+  version: 5.8.0
+  resolution: "react-native-safe-area-context@npm:5.8.0"
   peerDependencies:
     react: "*"
     react-native: "*"
-  checksum: 88d4267b49dde42de1e4d277a4cc07b94afc05c0704ac75db62a8a79da2965e826c6444c0dd0149355b761c64cce7a8cb7e04f6555ed9e3dac069a23efd3f061
+  checksum: 082bb1cb7e9609f1b5b04bc4ee04d71c32637bbaf4f065a1f15ec693100c855f63de0d9ec3d6bb972c39d7029c1952d1bceec5ba2167851f8e47e8dfd05d983e
   languageName: node
   linkType: hard
 
@@ -9706,7 +9706,7 @@ __metadata:
     react-native-nitro-modules: 0.36.1
     react-native-paper: ^5.15.3
     react-native-reanimated: 4.5.1
-    react-native-safe-area-context: 5.2.0
+    react-native-safe-area-context: 5.8.0
     react-native-screens: ^4.25.2
     react-native-vector-icons: ^10.3.0
     react-native-vector-image: 0.5.2
