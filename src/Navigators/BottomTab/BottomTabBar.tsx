@@ -1,18 +1,7 @@
 import React from 'react';
 import {BottomTabBarProps} from '@react-navigation/bottom-tabs';
-import MaterialIconsRaw from 'react-native-vector-icons/MaterialIcons';
+import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import {Animated, View, TouchableOpacity} from 'react-native';
-
-// `@types/react-native-vector-icons` resolves a nested, newer `@types/react`
-// copy than the one this project uses, so the icon class's instance type is
-// not structurally assignable to this project's `JSX.Element`. Re-type the
-// component locally against this project's own React types rather than
-// changing any dependency version.
-const MaterialIcons = MaterialIconsRaw as unknown as React.ComponentType<{
-  name: string;
-  size?: number;
-  color?: string;
-}>;
 
 export default function BottomTabBar({
   state,
