@@ -16,8 +16,9 @@ import renderer, {act} from 'react-test-renderer';
 // the native side reports window metrics, which never happens under Jest — so
 // without its own shipped mock the whole tree below the provider would be
 // empty and this test would assert nothing meaningful.
-jest.mock('react-native-safe-area-context', () =>
-  require('react-native-safe-area-context/jest/mock').default,
+jest.mock(
+  'react-native-safe-area-context',
+  () => require('react-native-safe-area-context/jest/mock').default,
 );
 
 jest.useFakeTimers();
@@ -28,7 +29,10 @@ type TestNode = {
   children: (TestNode | string)[] | null;
 };
 
-function findByType(node: TestNode | string | null, type: string): TestNode | null {
+function findByType(
+  node: TestNode | string | null,
+  type: string,
+): TestNode | null {
   if (node == null || typeof node === 'string') {
     return null;
   }
