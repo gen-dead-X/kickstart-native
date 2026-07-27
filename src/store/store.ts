@@ -14,7 +14,11 @@ function getAppearanceTheme() {
   const userPreferredTheme = storage.getString('theme') as Theme;
 
   if (userPreferredTheme === 'system') {
-    return systemTheme ?? 'light';
+    // RN 0.82 widened Appearance.getColorScheme()'s return type to also
+    // include 'unspecified' (Android's "no preference" report) alongside
+    // null/undefined; treat all of those as the 'light' fallback, same as
+    // before.
+    return systemTheme === 'dark' ? 'dark' : 'light';
   }
 
   return userPreferredTheme ?? 'light';

@@ -52,12 +52,12 @@ export default function BottomTabBar({
             accessibilityRole="button"
             accessibilityState={isFocused ? {selected: true} : {}}
             accessibilityLabel={options.tabBarAccessibilityLabel}
-            testID={options.tabBarTestID}
+            testID={options.tabBarButtonTestID}
             onPress={onPress}
             onLongPress={onLongPress}
             className="flex items-center justify-center p-2.5">
             <MaterialIcons
-              name={iconName}
+              name={iconName ?? 'help-outline'}
               size={30}
               color={isFocused ? '#673ab7' : '#9ca3af'}
             />

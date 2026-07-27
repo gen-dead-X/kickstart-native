@@ -1,5 +1,7 @@
 import React, {useCallback, useRef} from 'react';
 import {Text, StyleSheet, TouchableOpacity} from 'react-native';
+import {TouchableOpacity as GestureTouchableOpacity} from 'react-native-gesture-handler';
+import {cssInterop} from 'nativewind';
 import {
   BottomSheetBackdrop,
   BottomSheetBackdropProps,
@@ -8,6 +10,14 @@ import {
 } from '@gorhom/bottom-sheet';
 import useThemeHandler from '../../hooks/useThemeHandler';
 import {StoreState, useStore} from '../../store/store';
+
+// react-native-gesture-handler's TouchableOpacity isn't registered with
+// NativeWind's css-interop out of the box (only RN core's TouchableOpacity
+// is). It's used here instead of the core TouchableOpacity because, with
+// react-native-reanimated 4 / react-native-gesture-handler 3, presses on
+// BottomSheetModal content stop reaching RN's classic responder-based
+// TouchableOpacity, so `className` needs to be wired up manually.
+cssInterop(GestureTouchableOpacity, {className: 'style'});
 
 type ThemeOption = 'light' | 'dark' | 'system';
 
@@ -71,7 +81,7 @@ export default function ThemeToggler() {
             Select Theme
           </Text>
           {(['light', 'dark', 'system'] as Array<ThemeOption>).map(option => (
-            <TouchableOpacity
+            <GestureTouchableOpacity
               key={option}
               style={[styles.option]}
               className={`${option === theme ? 'bg-blue-200 dark:bg-blue-600' : 'bg-gray-200 dark:bg-slate-700'}`}
@@ -79,7 +89,7 @@ export default function ThemeToggler() {
               <Text style={styles.optionText} className="dark:text-white">
                 {option}
               </Text>
-            </TouchableOpacity>
+            </GestureTouchableOpacity>
           ))}
         </BottomSheetView>
       </BottomSheetModal>
@@ -111,7 +121,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   overlay: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
   },
 });
