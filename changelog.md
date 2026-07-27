@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [2.0.0] - 27-07-2026
+
+This is a major, breaking upgrade: any project already built on top of the
+1.0.0 template should expect to redo native-side customizations (New
+Architecture-era module APIs, the ESLint config format, and Android's
+enforced edge-to-edge display all changed underneath it) rather than a
+drop-in dependency bump.
+
 ### Changed
 
 - Upgraded React Native from 0.76.5 to 0.86.0
@@ -28,6 +36,12 @@ All notable changes to this project will be documented in this file.
 - Replaced React Native core's deprecated `SafeAreaView` in `src/Providers/AppProvider.tsx`
   with react-native-safe-area-context's `SafeAreaView`, wrapped in a `SafeAreaProvider`
 - Pinned `@types/react` via `resolutions` so a single copy resolves across the tree
+
+### Added
+
+- `UPGRADE_NOTES.md`: tracked reference documenting every exact-pinned
+  dependency introduced by this upgrade, why it's pinned rather than
+  ranged, and what would need to be true to relax each pin
 
 ## [1.0.0] - 14-01-2025
 
