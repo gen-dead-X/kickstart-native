@@ -32,45 +32,5 @@ target 'ReactNativeBoilerplate' do
       # :ccache_enabled => true
     )
 
-    # Workaround: Xcode 26's stricter Clang consteval checks fail to compile
-    # fmt 11.x's compile-time format-string validation (introduced by RN
-    # 0.77's RCT-Folly bump). Building just the `fmt` pod against C++17
-    # sidesteps the consteval path without touching app code.
-    # https://github.com/facebook/react-native/issues/55601
-    installer.pods_project.targets.each do |target|
-      if target.name == 'fmt'
-        target.build_configurations.each do |build_config|
-          build_config.build_settings['CLANG_CXX_LANGUAGE_STANDARD'] = 'c++17'
-        end
-      end
-    end
-
-    # Workaround: RN 0.80's react_native_pods.rb bumps the project-wide C++
-    # standard to c++20. Under c++20 on this Xcode/iOS-SDK combo, Clang's
-    # __has_include(<coroutine>) now succeeds, which flips folly's
-    # FOLLY_HAS_COROUTINES feature-detection macro on for *every* pod that
-    # transitively includes folly/Expected.h or folly/Optional.h. RN's own
-    # folly consumers are protected because react-native's cocoapods helpers
-    # already pass -DFOLLY_CFG_NO_COROUTINES=1 (see
-    # node_modules/react-native/scripts/cocoapods/helpers.rb), but
-    # react-native-reanimated's podspec (still true as of the 3.18.2 pin taken
-    # in this same task, for the unrelated Android Systrace/LengthPercentage
-    # break below) never defines -DFOLLY_CFG_NO_COROUTINES=1 for its own
-    # target -- verified the generated RNReanimated.debug.xcconfig has no such
-    # define. Its WorkletsModuleProxy.cpp then fails with "'folly/coro/
-    # Coroutine.h' file not found" because RCT-Folly.podspec deliberately
-    # vendors only a subset of upstream folly and never ships the folly/coro/
-    # directory. Forcing the same define RN itself uses on this one pod fixes
-    # the break without bumping reanimated ahead of its planned Task 12
-    # upgrade to the 4.x line.
-    installer.pods_project.targets.each do |target|
-      if target.name == 'RNReanimated'
-        target.build_configurations.each do |build_config|
-          existing = build_config.build_settings['GCC_PREPROCESSOR_DEFINITIONS'] || ['$(inherited)']
-          existing = [existing] if existing.is_a?(String)
-          build_config.build_settings['GCC_PREPROCESSOR_DEFINITIONS'] = existing + ['FOLLY_CFG_NO_COROUTINES=1']
-        end
-      end
-    end
   end
 end
